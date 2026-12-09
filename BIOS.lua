@@ -1,4 +1,10 @@
 local ui = dofile("ui.lua")
+
+-- Lancement de la mise à jour au démarrage
+if fs.exists("update.lua") then
+    shell.run("update.lua")
+end
+
 local login = dofile("login.lua")
 local accounts = dofile("accounts.lua")
 local tasks = dofile("tasks.lua")

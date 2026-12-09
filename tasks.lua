@@ -1,77 +1,73 @@
+local ui = dofile("ui.lua")
+local net = dofile("network.lua")
+
 local M = {}
 
-function M.print(report)
+local function input(title)
+    ui.clear()
+    local w, h = ui.refresh()
+    ui.borderBox(2, 1, w - 2, h, colors.green)
+    ui.borderBox(4, 2, w - 6, 3, colors.gray)
+    ui.center("TACHES", 3, colors.green)
+    ui.center(title, 7, colors.white)
+    local bw = math.min(28, w - 8)
+    local bx = math.floor((w - bw) / 2) + 1
+    ui.borderBox(bx - 1, 8, bw + 2, 3, colors.magenta)
+    term.setCursorPos(bx, 9)
+    return read()
+end
 
-    local printer = peripheral.find("printer")
+function M.menu(user, role)
+    while true do
+        ui.clear()
+        local w, h = ui.refresh()
 
-    if not printer then
-        return false, "Aucune imprimante detectee"
-    end
+        ui.borderBox(2, 1, w - 2, h, colors.green)
+        ui.borderBox(4, 2, w - 6, 3, colors.gray)
 
-    local ok, err = pcall(function()
+        ui.center("TACHES", 3, colors.green)
+        ui.center("Gestion des taches", 4, colors.lightGray)
 
-        printer.newPage()
+        -- Simulation de liste de tâches via le réseau (ou locale)
+        local items = {
+            { label = "VOIR LES TACHES", action = "view" },
+            { label = "AJOUTER UNE TACHE", action = "add" },
+            { label = "RETOUR", action = "back" }
+        }
 
-        printer.setPageTitle(
-            "BIOS - " .. tostring(report.title)
-        )
+        local bw = math.min(24, w - 6)
+        local bh = 2
+        local gap = 1
+        local total = #items * bh + (#items - 1) * gap
+        local y = math.floor((h - 6 - total) / 2) + 6
 
-        printer.setCursorPos(1, 1)
-        printer.write("BIOS DESKTOP")
-
-        printer.setCursorPos(1, 3)
-        printer.write(
-            "Rapport : " .. tostring(report.title)
-        )
-
-        printer.setCursorPos(1, 5)
-        printer.write(
-            "Auteur : " .. tostring(report.author)
-        )
-
-        printer.setCursorPos(1, 7)
-        printer.write("--------------------------------")
-
-        local y = 9
-        local content = tostring(report.content or "")
-
-        for line in content:gmatch("[^\n]+") do
-
-            local pos = 1
-
-            while pos <= #line do
-
-                if y > 48 then
-                    printer.endPage()
-                    printer.newPage()
-                    y = 1
-                end
-
-                printer.setCursorPos(1, y)
-
-                printer.write(
-                    string.sub(
-                        line,
-                        pos,
-                        pos + 24
-                    )
-                )
-
-                pos = pos + 25
-                y = y + 1
-            end
-
-            y = y + 1
+        ui.buttons = {}
+        for i, item in ipairs(items) do
+            ui.button(
+                item.label,
+                math.floor((w - bw) / 2) + 1,
+                y + (i - 1) * (bh + gap),
+                bw,
+                bh,
+                item.action,
+                colors.white,
+                item.action == "back" and colors.gray or colors.magenta
+            )
         end
 
-        printer.endPage()
-    end)
+        local action = ui.wait()
 
-    if not ok then
-        return false, tostring(err)
+        if action == "back" then
+            return "back"
+        elseif action == "view" then
+            ui.message("TACHES", "Aucune tache pour le moment.")
+        elseif action == "add" then
+            local t = input("Nouvelle tache :")
+            if t ~= "" then
+                ui.message("SUCCES", "Tache ajoutee (simulation)")
+            end
+        end
     end
-
-    return true, "Rapport imprime"
 end
 
 return M
