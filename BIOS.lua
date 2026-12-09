@@ -247,30 +247,34 @@ while true do
     local bh = 2
     local gap = 2
 
-    -- Calcul de la largeur des boutons pour 2 colonnes
-    local columns = 2
-    if w < 50 then
-        columns = 1
-    end
+    -- Marges de securite strictes pour eviter tout debordement
+    local marginX = 5
+    local marginY = 2
 
-    local bw
-    if columns == 2 then
-        bw = math.floor((w - 6 - gap) / 2)
-        if bw > 24 then bw = 24 end
+    -- Largeur disponible pour les boutons (marges laterales incluses)
+    local availableW = w - 2 * marginX
+
+    -- Une colonne si ecran trop petit, sinon 2 colonnes
+    local columns = 1
+    local bw = math.min(22, availableW)
+
+    if availableW >= 45 then
+        columns = 2
+        -- Largeur par colonne = (espace total - gap) / 2
+        bw = math.floor((availableW - gap) / 2)
+        if bw > 20 then bw = 20 end
         if bw < 10 then bw = 10 end
-    else
-        bw = math.min(24, w - 4)
     end
 
     local rows = math.ceil(#items / columns)
     local totalHeight = rows * bh + (rows - 1) * gap
 
-    local startY = math.floor((h - 6 - totalHeight) / 2) + 7
+    local startY = marginY + math.floor((h - 4 - marginY - totalHeight) / 2)
     if startY < 6 then startY = 6 end
 
     local totalWidth = columns * bw + (columns - 1) * gap
-    local startX = math.floor((w - totalWidth) / 2)
-    if startX < 1 then startX = 1 end
+    local startX = marginX + math.floor((availableW - totalWidth) / 2)
+    if startX < marginX then startX = marginX end
 
     ui.buttons = {}
 
