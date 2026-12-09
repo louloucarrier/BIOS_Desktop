@@ -69,103 +69,42 @@ local function chatMenu()
 
         ui.clear()
         local w, h = ui.refresh()
+
         ui.borderBox(1, 1, w, h, colors.green)
         ui.borderBox(2, 2, w - 2, 3, colors.gray)
 
-        ui.center(
-            "CHAT",
-            3,
-            colors.green
-        )
+        ui.center("CHAT", 3, colors.green)
 
         local items = {
-            {
-                label = "GENERAL",
-                action = "general"
-            }
+            { label = "GENERAL", action = "general" }
         }
 
-        ------------------------------------------------
-        -- SECURITY
-        ------------------------------------------------
-
-        if role == "security"
-        or role == "admin"
-        or role == "root" then
-
-            table.insert(
-                items,
-                {
-                    label = "SECURITY",
-                    action = "security"
-                }
-            )
+        if role == "security" or role == "admin" or role == "root" then
+            table.insert(items, { label = "SECURITY", action = "security" })
         end
-
-        ------------------------------------------------
-        -- ADM
-        ------------------------------------------------
-
-        if role == "admin"
-        or role == "root" then
-
-            table.insert(
-                items,
-                {
-                    label = "ADM",
-                    action = "adm"
-                }
-            )
+        if role == "admin" or role == "root" then
+            table.insert(items, { label = "ADM", action = "adm" })
         end
+        table.insert(items, { label = "RETOUR", action = "back" })
 
-        ------------------------------------------------
-        -- RETOUR
-        ------------------------------------------------
-
-        table.insert(
-            items,
-            {
-                label = "RETOUR",
-                action = "back"
-            }
-        )
-
-        local bw =
-            math.min(
-                22,
-                w - 6
-            )
-
+        local bw = math.min(24, w - 4)
         local bh = 2
         local gap = 1
 
-        local total =
-            #items * bh
-            + (#items - 1) * gap
+        local total = #items * bh + (#items - 1) * gap
+        local y = math.floor((h - 6 - total) / 2) + 7
+        if y < 6 then y = 6 end
 
-        local y =
-            math.floor(
-                (h - 6 - total) / 2
-            ) + 6
-
-        if y < 6 then
-            y = 6
-        end
-
-        local x =
-            math.floor(
-                (w - bw) / 2
-            ) + 1
+        local x = math.floor((w - bw) / 2)
+        if x < 1 then x = 1 end
 
         ui.buttons = {}
 
         for i, item in ipairs(items) do
-
             ui.button(
                 item.label,
                 x,
-                y + (i - 1)
-                    * (bh + gap),
+                y + (i - 1) * (bh + gap),
                 bw,
                 bh,
                 item.action,
@@ -308,14 +247,16 @@ while true do
     local bw = math.min(24, w - 4)
     local bh = 2
     local gap = 1
-    local columns = w > 50 and 2 or 1
+    local columns = w > 60 and 2 or 1
 
     local rows = math.ceil(#items / columns)
+    local totalWidth = columns * bw + (columns - 1) * gap
     local totalHeight = rows * bh + (rows - 1) * gap
 
     local startY = math.floor((h - 6 - totalHeight) / 2) + 7
-    local startX = math.floor((w - (columns * bw + (columns - 1) * gap)) / 2)
+    if startY < 6 then startY = 6 end
 
+    local startX = math.floor((w - totalWidth) / 2)
     if startX < 1 then startX = 1 end
 
     ui.buttons = {}
