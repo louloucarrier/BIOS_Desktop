@@ -245,36 +245,25 @@ while true do
     )
 
     local bh = 2
-    local gap = 2
+    local gap = 1
 
-    -- Marges de securite strictes pour eviter tout debordement
-    local marginX = 5
-    local marginY = 2
+    -- Calcul rigoureux pour 2 colonnes comme sur l'image 16
+    local columns = 2
+    local marginX = 4
+    local innerGap = 2
 
-    -- Largeur disponible pour les boutons (marges laterales incluses)
-    local availableW = w - 2 * marginX
-
-    -- Une colonne si ecran trop petit, sinon 2 colonnes
-    local columns = 1
-    local bw = math.min(22, availableW)
-
-    if availableW >= 45 then
-        columns = 2
-        -- Largeur par colonne = (espace total - gap) / 2
-        bw = math.floor((availableW - gap) / 2)
-        if bw > 20 then bw = 20 end
-        if bw < 10 then bw = 10 end
-    end
+    -- La largeur de chaque bouton est calculée pour tenir parfaitement entre les bordures
+    local bw = math.floor((w - (marginX * 2) - innerGap) / 2)
+    if bw > 24 then bw = 24 end
 
     local rows = math.ceil(#items / columns)
     local totalHeight = rows * bh + (rows - 1) * gap
-
-    local startY = marginY + math.floor((h - 4 - marginY - totalHeight) / 2)
+    local startY = math.floor((h - 6 - totalHeight) / 2) + 6
     if startY < 6 then startY = 6 end
 
-    local totalWidth = columns * bw + (columns - 1) * gap
-    local startX = marginX + math.floor((availableW - totalWidth) / 2)
-    if startX < marginX then startX = marginX end
+    -- Calcul du point de départ pour centrer la grille entière
+    local totalGridWidth = (columns * bw) + innerGap
+    local startX = math.floor((w - totalGridWidth) / 2) + 1
 
     ui.buttons = {}
 
@@ -282,8 +271,14 @@ while true do
         local col = (i - 1) % columns
         local row = math.floor((i - 1) / columns)
 
-        local x = startX + col * (bw + gap)
+        local x = startX + col * (bw + innerGap)
         local y = startY + row * (bh + gap)
+
+        -- Couleur : Rouge pour deconnexion, gris/noir pour les autres (y compris musique)
+        local btnCol = colors.gray
+        if item.action == "logout" then
+            btnCol = colors.red
+        end
 
         ui.button(
             item.label,
@@ -293,7 +288,7 @@ while true do
             bh,
             item.action,
             colors.white,
-            item.action == "logout" and colors.red or (item.action == "music" and colors.magenta or colors.gray)
+            btnCol
         )
     end
 
