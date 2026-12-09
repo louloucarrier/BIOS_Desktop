@@ -69,8 +69,8 @@ local function chatMenu()
 
         ui.clear()
         local w, h = ui.refresh()
-        ui.borderBox(2, 1, w - 2, h, colors.green)
-        ui.borderBox(4, 2, w - 6, 3, colors.gray)
+        ui.borderBox(1, 1, w, h, colors.green)
+        ui.borderBox(2, 2, w - 2, 3, colors.gray)
 
         ui.center(
             "CHAT",
@@ -230,10 +230,10 @@ while true do
     local w, h = ui.refresh()
 
     -- Cadre principal
-    ui.borderBox(2, 1, w - 2, h, colors.green)
+    ui.borderBox(1, 1, w, h, colors.green)
 
     -- Zone titre
-    ui.borderBox(4, 2, w - 6, 3, colors.gray)
+    ui.borderBox(2, 2, w - 2, 3, colors.gray)
 
     ui.center(
         "BIOS DESKTOP",
@@ -305,12 +305,7 @@ while true do
         }
     )
 
-    local bw =
-        math.min(
-            24,
-            w - 6
-        )
-
+    local bw = math.min(24, w - 4)
     local bh = 2
     local gap = 1
     local columns = w > 50 and 2 or 1
@@ -318,8 +313,10 @@ while true do
     local rows = math.ceil(#items / columns)
     local totalHeight = rows * bh + (rows - 1) * gap
 
-    local startY = math.floor((h - 6 - totalHeight) / 2) + 6
-    local startX = math.floor((w - (columns * bw + (columns - 1) * 2)) / 2) + 1
+    local startY = math.floor((h - 6 - totalHeight) / 2) + 7
+    local startX = math.floor((w - (columns * bw + (columns - 1) * gap)) / 2)
+
+    if startX < 1 then startX = 1 end
 
     ui.buttons = {}
 
@@ -327,7 +324,7 @@ while true do
         local col = (i - 1) % columns
         local row = math.floor((i - 1) / columns)
 
-        local x = startX + col * (bw + 2)
+        local x = startX + col * (bw + gap)
         local y = startY + row * (bh + gap)
 
         ui.button(

@@ -46,7 +46,24 @@ function M.clear()
     M.buttons = {}
 end
 
+-- Fonction helper pour clamp une valeur
+local function clamp(val, min, max)
+    if val < min then return min end
+    if val > max then return max end
+    return val
+end
+
 function M.borderBox(x, y, width, height, fgColor, bgColor)
+    local sw, sh = M.refresh()
+
+    -- Clamp pour ne pas depasser les bords de l'ecran
+    x = clamp(x, 1, sw)
+    y = clamp(y, 1, sh)
+    width = clamp(width, 1, sw - x + 1)
+    height = clamp(height, 1, sh - y + 1)
+
+    if width < 1 or height < 1 then return end
+
     fgColor = fgColor or colors.gray
     bgColor = bgColor or colors.black
 
@@ -55,17 +72,21 @@ function M.borderBox(x, y, width, height, fgColor, bgColor)
 
     -- Dessin des coins et lignes (caractères CC)
     M.screen.setCursorPos(x, y)
-    M.screen.write("\x9C" .. ("\x8C"):rep(width - 2) .. "\x93")
+    M.screen.write("\x9C" .. ("\x8C"):rep(math.max(0, width - 2)) .. "\x93")
 
-    for i = 1, height - 2 do
+    for i = 1, math.max(0, height - 2) do
         M.screen.setCursorPos(x, y + i)
         M.screen.write("\x95")
-        M.screen.setCursorPos(x + width - 1, y + i)
-        M.screen.write("\x95")
+        if width > 1 then
+            M.screen.setCursorPos(x + width - 1, y + i)
+            M.screen.write("\x95")
+        end
     end
 
-    M.screen.setCursorPos(x, y + height - 1)
-    M.screen.write("\x8D" .. ("\x8C"):rep(width - 2) .. "\x8E")
+    if height > 1 then
+        M.screen.setCursorPos(x, y + height - 1)
+        M.screen.write("\x8D" .. ("\x8C"):rep(math.max(0, width - 2)) .. "\x8E")
+    end
 end
 
 function M.center(text, y, fg, bg)
@@ -74,6 +95,7 @@ function M.center(text, y, fg, bg)
 
     text = tostring(text)
     local x = math.floor((w - #text) / 2) + 1
+    x = clamp(x, 1, w - #text + 1)
     if x < 1 then x = 1 end
 
     M.screen.setCursorPos(x, y)
@@ -84,6 +106,14 @@ end
 
 function M.button(text, x, y, w, h, action, fg, bg)
     local sw, sh = M.refresh()
+
+    -- Clamp pour ne pas depasser les bords
+    x = clamp(x, 1, sw)
+    y = clamp(y, 1, sh)
+    w = clamp(w, 1, sw - x + 1)
+    h = clamp(h, 1, sh - y + 1)
+
+    if w < 1 or h < 1 then return end
 
     table.insert(M.buttons, {
         x = x, y = y, w = w, h = h, action = action
@@ -102,6 +132,8 @@ function M.button(text, x, y, w, h, action, fg, bg)
 
     local tx = x + math.floor((w - #text) / 2)
     local ty = y + math.floor(h / 2)
+    tx = clamp(tx, x, x + w - #text)
+    ty = clamp(ty, y, y + h - 1)
     M.screen.setCursorPos(tx, ty)
     M.screen.write(text)
     M.screen.setBackgroundColor(colors.black)
@@ -131,12 +163,38 @@ end
 function M.message(title, text)
     M.clear()
     local w, h = M.refresh()
-    M.borderBox(2, 2, w - 2, h - 2, colors.green)
+    M.borderBox(2, 2, w - 4, h - 4, colors.green)
     M.center(title, 4, colors.green)
     M.center(text, 6)
 
-    M.button("OK", math.floor(w/2) - 4, h - 4, 8, 3, "ok", colors.white, colors.magenta)
+    local bw = math.min(8, w - 4)
+    M.button("OK", math.floor((w - bw) / 2), h - 4, bw, 3, "ok", colors.white, colors.magenta)
     M.wait()
+end
+
+function M.inputBox(title, hidden)
+    M.clear()
+    local w, h = M.refresh()
+    M.borderBox(2, 1, w - 4, h - 2, colors.green)
+    M.borderBox(4, 2, w - 8, 3, colors.gray)
+
+    M.center("BIOS DESKTOP", 3, colors.green)
+    M.center("CONNEXION", 4, colors.lightGray)
+
+    M.center(title, 7, colors.white)
+
+    local bw = math.min(24, w - 10)
+    local bx = math.floor((w - bw) / 2)
+    local by = 9
+
+    M.borderBox(bx - 1, by - 1, bw + 2, 3, colors.magenta)
+    M.screen.setCursorPos(bx, by)
+
+    if hidden then
+        return read("*")
+    end
+
+    return read()
 end
 
 return M

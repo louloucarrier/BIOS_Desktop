@@ -4,29 +4,7 @@ local net = dofile("network.lua")
 local M = {}
 
 local function input(title, hidden)
-    ui.clear()
-    local w, h = ui.refresh()
-
-    ui.borderBox(2, 1, w - 2, h, colors.green)
-    ui.borderBox(4, 2, w - 6, 3, colors.gray)
-
-    ui.center("BIOS DESKTOP", 3, colors.green)
-    ui.center("CONNEXION", 4, colors.lightGray)
-
-    ui.center(title, 7, colors.white)
-
-    local bw = math.min(24, w - 8)
-    local bx = math.floor((w - bw) / 2) + 1
-    local by = 9
-
-    ui.borderBox(bx - 1, by - 1, bw + 2, 3, colors.magenta)
-    term.setCursorPos(bx, by)
-
-    if hidden then
-        return read("*")
-    end
-
-    return read()
+    return ui.inputBox(title, hidden)
 end
 
 function M.login()
@@ -34,8 +12,8 @@ function M.login()
         ui.clear()
         local w, h = ui.refresh()
 
-        ui.borderBox(2, 1, w - 2, h, colors.green)
-        ui.borderBox(4, 2, w - 6, 3, colors.gray)
+        ui.borderBox(2, 1, w - 4, h - 2, colors.green)
+        ui.borderBox(4, 2, w - 8, 3, colors.gray)
 
         ui.center("BIOS DESKTOP", 3, colors.green)
         ui.center("CONNEXION", 4, colors.lightGray)
