@@ -58,21 +58,29 @@ local function choose(title, items, actions)
     ui.borderBox(2, 2, w - 2, 3, colors.gray)
     ui.center(title, 3, colors.green)
 
+    local allItems = {}
+    local allActions = {}
+    for i, item in ipairs(items) do
+        table.insert(allItems, item)
+        table.insert(allActions, actions[i] or item)
+    end
+    table.insert(allItems, "RETOUR")
+    table.insert(allActions, "back")
+
     local bw = math.min(24, w - 6)
-    local bh = 2
+    local bh = 1 -- Compact height
     local gap = 1
 
-    local totalHeight = #items * bh + (#items - 1) * gap
+    local totalHeight = #allItems * bh + (#allItems - 1) * gap
     local startY = math.floor((h - 6 - totalHeight) / 2) + 6
     if startY < 5 then startY = 5 end
     local startX = math.floor((w - bw) / 2) + 1
 
     ui.buttons = {}
-    for i, item in ipairs(items) do
-        ui.button(item, startX, startY + (i - 1) * (bh + gap), bw, bh, actions[i] or item, colors.white, colors.gray)
+    for i, item in ipairs(allItems) do
+        local color = (allActions[i] == "back") and colors.red or colors.gray
+        ui.button(item, startX, startY + (i - 1) * (bh + gap), bw, bh, allActions[i], colors.white, color)
     end
-
-    ui.button("RETOUR", startX, h - 3, bw, bh, "back", colors.white, colors.red)
 
     return ui.wait()
 end
