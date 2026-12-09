@@ -244,25 +244,46 @@ while true do
         }
     )
 
-    local bw = math.min(24, w - 4)
     local bh = 2
-    local gap = 1
+    local gap = 2
 
-    local totalHeight = #items * bh + (#items - 1) * gap
+    -- Calcul de la largeur des boutons pour 2 colonnes
+    local columns = 2
+    if w < 50 then
+        columns = 1
+    end
+
+    local bw
+    if columns == 2 then
+        bw = math.floor((w - 6 - gap) / 2)
+        if bw > 24 then bw = 24 end
+        if bw < 10 then bw = 10 end
+    else
+        bw = math.min(24, w - 4)
+    end
+
+    local rows = math.ceil(#items / columns)
+    local totalHeight = rows * bh + (rows - 1) * gap
+
     local startY = math.floor((h - 6 - totalHeight) / 2) + 7
     if startY < 6 then startY = 6 end
 
-    local startX = math.floor((w - bw) / 2)
+    local totalWidth = columns * bw + (columns - 1) * gap
+    local startX = math.floor((w - totalWidth) / 2)
     if startX < 1 then startX = 1 end
 
     ui.buttons = {}
 
     for i, item in ipairs(items) do
-        local y = startY + (i - 1) * (bh + gap)
+        local col = (i - 1) % columns
+        local row = math.floor((i - 1) / columns)
+
+        local x = startX + col * (bw + gap)
+        local y = startY + row * (bh + gap)
 
         ui.button(
             item.label,
-            startX,
+            x,
             y,
             bw,
             bh,
