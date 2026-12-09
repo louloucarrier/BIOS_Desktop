@@ -99,6 +99,22 @@ function M.center(text, y, fg, bg)
     M.screen.write(text)
 end
 
+function M.label(win, x, y, text, fg, bg)
+    if not win or not win.setCursorPos then win = M.screen end
+    win.setCursorPos(x, y)
+    win.setTextColor(fg or colors.white)
+    win.setBackgroundColor(bg or colors.black)
+    win.write(text)
+end
+
+function M.horizontalLine(win, x, y, width, fg, bg)
+    if not win or not win.setCursorPos then win = M.screen end
+    win.setCursorPos(x, y)
+    win.setTextColor(fg or colors.gray)
+    win.setBackgroundColor(bg or colors.black)
+    win.write(string.rep("\x8C", width))
+end
+
 function M.button(text, x, y, w, h, action, fg, bg)
     local sw, sh = M.refresh()
 
