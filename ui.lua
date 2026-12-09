@@ -44,19 +44,17 @@ function M.clear()
     M.buttons = {}
 end
 
--- Clamp helper
-local function clamp(val, min, max)
-    if val < min then return min end
-    if val > max then return max end
-    return val
-end
-
+-- Fonction ultra-simple et robuste pour dessiner un rectangle avec bordure
 function M.borderBox(x, y, width, height, fgColor, bgColor)
     local sw, sh = M.refresh()
-    x = clamp(x, 1, sw)
-    y = clamp(y, 1, sh)
-    width = math.max(1, math.min(width, sw - x + 1))
-    height = math.max(1, math.min(height, sh - y + 1))
+
+    -- Clamp pour ne jamais depasser les bords
+    if x < 1 then x = 1 end
+    if y < 1 then y = 1 end
+    if x + width > sw + 1 then width = sw - x + 1 end
+    if y + height > sh + 1 then height = sh - y + 1 end
+    if width < 1 then width = 1 end
+    if height < 1 then height = 1 end
 
     fgColor = fgColor or colors.gray
     bgColor = bgColor or colors.black
@@ -64,12 +62,12 @@ function M.borderBox(x, y, width, height, fgColor, bgColor)
     M.screen.setBackgroundColor(bgColor)
     M.screen.setTextColor(fgColor)
 
-    -- Haut
+    -- Ligne du haut
     M.screen.setCursorPos(x, y)
-    M.screen.write("\x9C" .. ("\x8C"):rep(math.max(0, width - 2)) .. "\x93")
+    M.screen.write("\x9C" .. string.rep("\x8C", width - 2) .. "\x93")
 
-    -- Côtés
-    for i = 1, math.max(0, height - 2) do
+    -- Cotes
+    for i = 1, height - 2 do
         M.screen.setCursorPos(x, y + i)
         M.screen.write("\x95")
         if width > 1 then
@@ -78,10 +76,10 @@ function M.borderBox(x, y, width, height, fgColor, bgColor)
         end
     end
 
-    -- Bas
+    -- Ligne du bas
     if height > 1 then
         M.screen.setCursorPos(x, y + height - 1)
-        M.screen.write("\x8D" .. ("\x8C"):rep(math.max(0, width - 2)) .. "\x8E")
+        M.screen.write("\x8D" .. string.rep("\x8C", width - 2) .. "\x8E")
     end
 end
 
@@ -91,7 +89,9 @@ function M.center(text, y, fg, bg)
 
     text = tostring(text)
     local x = math.floor((w - #text) / 2) + 1
-    x = clamp(x, 1, math.max(1, w - #text + 1))
+    if x < 1 then x = 1 end
+    if x + #text > w + 1 then x = w - #text + 1 end
+    if x < 1 then x = 1 end
 
     M.screen.setCursorPos(x, y)
     M.screen.setTextColor(fg or colors.white)
@@ -101,12 +101,13 @@ end
 
 function M.button(text, x, y, w, h, action, fg, bg)
     local sw, sh = M.refresh()
-    x = clamp(x, 1, sw)
-    y = clamp(y, 1, sh)
-    w = math.max(1, math.min(w, sw - x + 1))
-    h = math.max(1, math.min(h, sh - y + 1))
 
-    if w < 1 or h < 1 then return end
+    if x < 1 then x = 1 end
+    if y < 1 then y = 1 end
+    if x + w > sw + 1 then w = sw - x + 1 end
+    if y + h > sh + 1 then h = sh - y + 1 end
+    if w < 1 then w = 1 end
+    if h < 1 then h = 1 end
 
     table.insert(M.buttons, {
         x = x, y = y, w = w, h = h, action = action
@@ -125,8 +126,10 @@ function M.button(text, x, y, w, h, action, fg, bg)
 
     local tx = x + math.floor((w - #text) / 2)
     local ty = y + math.floor(h / 2)
-    tx = clamp(tx, x, math.max(x, x + w - #text))
-    ty = clamp(ty, y, y + h - 1)
+    if tx < x then tx = x end
+    if tx + #text > x + w then tx = x + w - #text end
+    if ty < y then ty = y end
+
     M.screen.setCursorPos(tx, ty)
     M.screen.write(text)
     M.screen.setBackgroundColor(colors.black)
@@ -167,7 +170,7 @@ function M.inputBox(title, hidden)
     M.clear()
     local w, h = M.refresh()
 
-    -- Cadre principal
+    -- Cadre principal qui prend tout l'ecran
     M.borderBox(1, 1, w, h, colors.green)
     M.borderBox(2, 2, w - 2, 3, colors.gray)
 
@@ -176,7 +179,7 @@ function M.inputBox(title, hidden)
 
     M.center(title, 7, colors.white)
 
-    -- Zone de saisie centrée
+    -- Zone de saisie : largeur max 20, centree, avec marge de securite
     local bw = math.min(20, w - 6)
     local bx = math.floor((w - bw) / 2)
     local by = 9
